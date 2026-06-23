@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+.vercel
+.env
+.env.local
+.env*.local
+venv
+.venv
+__pycache__
+npm-debug.log*
+tsconfig.tsbuildinfo

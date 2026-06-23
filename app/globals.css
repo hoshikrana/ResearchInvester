@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(45, 212, 191, 0.15), transparent 35rem),
+    radial-gradient(circle at 80% 80%, rgba(251, 113, 133, 0.08), transparent 45rem),
+    linear-gradient(135deg, #050b0f 0%, #0b1219 50%, #0d1527 100%);
+  color: #e5edf7;
+  font-family: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+button,
+input {
+  font: inherit;
+}
