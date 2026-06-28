@@ -1,10 +1,12 @@
 import { AgentState } from "@/lib/graph/state";
 import { searchCompany } from "@/lib/tavily";
 
+const year = new Date().getFullYear();
+
 const queries = {
   overview: (company: string) => `${company} business overview profile`,
-  recentNews: (company: string) => `${company} recent news catalysts 2025 2026`,
-  financials: (company: string) => `${company} latest financial results revenue TTM 2025 2026`,
+  recentNews: (company: string) => `${company} recent news catalysts ${year}`,
+  financials: (company: string) => `${company} latest financial results revenue TTM ${year}`,
   competitors: (company: string) => `${company} competitors market position`
 } as const;
 

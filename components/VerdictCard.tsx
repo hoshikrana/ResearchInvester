@@ -1,5 +1,6 @@
 import { AgentState } from "@/lib/graph/state";
 import { CollapsibleSection } from "@/components/CollapsibleSection";
+import { ExportButton } from "@/components/ExportButton";
 
 const badgeClasses = {
   INVEST: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.15)]",
@@ -13,6 +14,12 @@ const glowShadowClasses = {
   WATCH: "shadow-amber-500/5 border-amber-500/10"
 };
 
+const badgeColors = {
+  INVEST: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5",
+  PASS: "text-rose-400 border-rose-500/20 bg-rose-500/5",
+  WATCH: "text-amber-400 border-amber-500/20 bg-amber-500/5"
+};
+
 function renderTextDefensively(item: unknown): string {
   if (!item) return "";
   if (typeof item === "string") return item;
@@ -22,6 +29,17 @@ function renderTextDefensively(item: unknown): string {
     return String(textVal);
   }
   return String(item);
+}
+
+function getPersonaDescription(persona: string): string {
+  switch (persona) {
+    case "Skeptical CIO": return "Capital preservation focus";
+    case "VC Growth Partner": return "TAM & scale optimizer";
+    case "Fixed-Income Value Analyst": return "FCF & debt safety margins";
+    case "Macro & Regulatory Strategist": return "Regulatory & legal headwinds";
+    case "Contrarian Risk-Reward Specialist": return "Asymmetric turnaround potential";
+    default: return "Committee Member";
+  }
 }
 
 export function VerdictCard({ state }: { state: AgentState }) {
@@ -65,9 +83,12 @@ export function VerdictCard({ state }: { state: AgentState }) {
           <span className="text-xs font-semibold uppercase tracking-[0.25em] text-teal-400/90">Investment Committee Verdict</span>
           <h2 className="mt-1.5 text-3xl font-bold text-ink tracking-tight">{state.companyName}</h2>
         </div>
-        <span className={`w-fit rounded-full border px-5 py-2.5 text-sm font-bold tracking-wider ${badgeClasses[decision]}`}>
-          {decision}
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <ExportButton state={state} />
+          <span className={`w-fit rounded-full border px-5 py-2.5 text-sm font-bold tracking-wider ${badgeClasses[decision]}`}>
+            {decision}
+          </span>
+        </div>
       </div>
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
@@ -113,22 +134,47 @@ export function VerdictCard({ state }: { state: AgentState }) {
 
       {/* Verification Metrics */}
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <Metric
-          label="Agreement Rate"
-          value={`${state.evaluation.selfConsistency.runsAgree}/${state.evaluation.selfConsistency.totalRuns || 5}`}
-          description="Self-consistency across 5 independent runs"
+        <AgreementMetric
+          runsAgree={runsAgree}
+          totalRuns={totalRuns}
+          decisions={state.evaluation.selfConsistency.decisions}
         />
-        <Metric
+        <GaugeRing
           label="Reasoning Quality"
-          value={`${state.evaluation.judgeScore.reasoningQuality || 0}/10`}
+          value={state.evaluation.judgeScore.reasoningQuality || 0}
           description="Graded by Llama-3.3-70B reasoning judge"
         />
-        <Metric
+        <GaugeRing
           label="Fact Groundedness"
-          value={`${state.evaluation.judgeScore.groundedness || 0}/10`}
+          value={state.evaluation.judgeScore.groundedness || 0}
           description="Verification of claims back to sources"
         />
       </div>
+
+      {/* Committee Roll Call Dashboard */}
+      {state.evaluation.selfConsistency.personaDecisions && (
+        <div className="mt-6 border border-white/5 bg-white/[0.01] rounded-xl p-4">
+          <h4 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-teal-400/90 mb-3">
+            Committee Board Room Roll Call & Votes
+          </h4>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {Object.entries(state.evaluation.selfConsistency.personaDecisions).map(([persona, dec]) => (
+              <div
+                key={persona}
+                className="flex flex-col justify-between gap-2 border border-white/5 bg-slate-950/20 rounded-lg p-2.5 hover:bg-white/[0.02] transition-all"
+              >
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <span className="text-[10px] font-semibold text-ink truncate" title={persona}>{persona}</span>
+                  <span className="text-[8px] text-muted/50 leading-tight">{getPersonaDescription(persona)}</span>
+                </div>
+                <span className={`px-2 py-0.5 rounded border text-[9px] font-bold tracking-wider text-center w-full ${badgeColors[dec as keyof typeof badgeColors] || badgeColors.WATCH}`}>
+                  {dec}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="mt-6">
         <CollapsibleSection title="Detailed Adjudication Report" defaultOpen>
@@ -147,12 +193,73 @@ export function VerdictCard({ state }: { state: AgentState }) {
   );
 }
 
-function Metric({ label, value, description }: { label: string; value: string; description: string }) {
+function AgreementMetric({ runsAgree, totalRuns, decisions }: { runsAgree: number; totalRuns: number; decisions: string[] }) {
+  const dotColors = {
+    INVEST: "bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.4)] border-emerald-300/30",
+    PASS: "bg-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.4)] border-rose-300/30",
+    WATCH: "bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.4)] border-amber-300/30"
+  };
+
   return (
-    <div className="rounded-xl border border-white/5 bg-white/[0.02] p-4 transition-all duration-300 hover:bg-white/[0.03]">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{label}</div>
-      <div className="mt-1 text-2xl font-bold text-ink tracking-tight">{value}</div>
-      <div className="mt-1.5 text-[10px] text-muted/70 leading-normal">{description}</div>
+    <div className="rounded-xl border border-white/5 bg-white/[0.02] p-4 transition-all duration-300 hover:bg-white/[0.03] flex flex-col justify-between min-h-[110px]">
+      <div>
+        <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">Agreement Rate</div>
+        <div className="mt-1 text-2xl font-bold text-ink tracking-tight">
+          {runsAgree}/{totalRuns}
+        </div>
+      </div>
+      {decisions && decisions.length > 0 && (
+        <div className="mt-3 flex items-center gap-1.5">
+          {decisions.map((dec, idx) => (
+            <div
+              key={idx}
+              className={`h-2.5 w-2.5 rounded-full border ${dotColors[dec as keyof typeof dotColors] || dotColors.WATCH}`}
+              title={`Run #${idx + 1}: ${dec}`}
+            />
+          ))}
+        </div>
+      )}
+      <div className="mt-2 text-[10px] text-muted/50 leading-normal">Consistency across parallel reruns</div>
+    </div>
+  );
+}
+
+function GaugeRing({ label, value, description, max = 10 }: { label: string; value: number; description: string; max?: number }) {
+  const percentage = (value / max) * 100;
+  const radius = 22;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (percentage / 100) * circumference;
+
+  return (
+    <div className="rounded-xl border border-white/5 bg-white/[0.02] p-4 transition-all duration-300 hover:bg-white/[0.03] flex items-center gap-4 min-h-[110px]">
+      <div className="relative h-14 w-14 shrink-0 flex items-center justify-center">
+        <svg className="h-full w-full -rotate-90">
+          <circle
+            cx="28"
+            cy="28"
+            r={radius}
+            className="stroke-white/10"
+            strokeWidth="3.5"
+            fill="transparent"
+          />
+          <circle
+            cx="28"
+            cy="28"
+            r={radius}
+            className="stroke-teal-400 transition-all duration-1000 ease-out"
+            strokeWidth="3.5"
+            strokeDasharray={circumference}
+            strokeDashoffset={strokeDashoffset}
+            strokeLinecap="round"
+            fill="transparent"
+          />
+        </svg>
+        <span className="absolute text-sm font-bold text-ink">{value}</span>
+      </div>
+      <div>
+        <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{label}</div>
+        <div className="mt-1 text-[10px] text-muted/60 leading-tight">{description}</div>
+      </div>
     </div>
   );
 }

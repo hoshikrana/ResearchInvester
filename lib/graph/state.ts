@@ -54,6 +54,7 @@ export interface Evaluation {
     runsAgree: number;
     totalRuns: number;
     decisions: Verdict["decision"][];
+    personaDecisions?: Record<string, Verdict["decision"]>;
   };
   judgeScore: {
     reasoningQuality: number;
@@ -61,6 +62,14 @@ export interface Evaluation {
     notes: string;
   };
 }
+
+export type CompetitorAnalysis = {
+  competitors: Array<{
+    name: string;
+    relationship: string;
+    threatLevel: "high" | "medium" | "low";
+  }>;
+};
 
 export interface AgentState {
   companyName: string;
@@ -72,6 +81,7 @@ export interface AgentState {
   bearCase: CaseArgument;
   verdict: Verdict;
   evaluation: Evaluation;
+  competitorAnalysis?: CompetitorAnalysis;
   stage: Stage;
   errors: string[];
 }

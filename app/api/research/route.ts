@@ -48,13 +48,19 @@ export async function GET(request: NextRequest) {
   const stream = new ReadableStream({
     async start(controller) {
       try {
+        const aborted = () => request.signal.aborted;
         for await (const state of runResearchGraph(companyName)) {
+          if (aborted()) break;
           controller.enqueue(sse("stage", state));
         }
-        controller.enqueue(sse("complete", { ok: true }));
+        if (!aborted()) {
+          controller.enqueue(sse("complete", { ok: true }));
+        }
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Research failed.";
-        controller.enqueue(sse("error", { message: formatError(message) }));
+        if (!request.signal.aborted) {
+          const message = error instanceof Error ? error.message : "Research failed.";
+          controller.enqueue(sse("error", { message: formatError(message) }));
+        }
       } finally {
         controller.close();
       }

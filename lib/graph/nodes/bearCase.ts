@@ -1,11 +1,25 @@
 import { completeJson } from "@/lib/groq";
 import { AgentState, CaseArgument } from "@/lib/graph/state";
 
+const SYSTEM_PROMPT = `You are a Short Seller and Senior Risk Officer pitching a high-conviction SHORT thesis for the target company. Your audience is a selective, skeptical investment committee.
+
+Your goal is to build a highly persuasive, data-backed Bear Case.
+Your output must be a valid JSON object containing exactly two keys:
+1. argument: A comprehensive, detailed, multi-paragraph risk memo. The memo should be structured under professional headers:
+   - ## OPERATIONAL HEADWINDS: Market share decline, supply chain, pricing pressure, competitor advancements.
+   - ## LIQUIDITY & CAPITAL THREATS: Net margin contraction, net losses, heavy debt burden, capital inefficiency, margin pressures.
+   - ## STRUCTURAL RISK FACTORS: Geopolitical exposures, regulatory/antitrust blocks, technology obsolescence, terminal value destruction.
+2. citedFacts: An array of 2-4 concrete, specific facts or numbers (e.g., margins, losses, debt, declining percentages) that directly support your claims. Each fact must trace directly to either the synthesis or a raw search snippet. Enforce absolute grounding — do NOT invent or exaggerate numbers. If no numbers are available, cite qualitative statements verbatim.
+
+CRITICAL CONSTRAINTS:
+- Rely ONLY on the provided synthesis and raw search snippets.
+- Do NOT introduce external macro assumptions or outside knowledge.
+- Avoid generic marketing hype; write like a professional charterholder/analyst.`;
+
 export async function bearCaseNode(state: AgentState): Promise<CaseArgument> {
   return completeJson<CaseArgument>({
     model: "llama-3.3-70b-versatile",
-    system:
-      "You are a venture analyst arguing AGAINST investing in the company. Return only JSON with keys 'argument' and 'citedFacts'. The 'argument' must be a detailed, comprehensive multi-paragraph thesis highlighting risks and headwinds, and the 'citedFacts' must be an array of at least 2-4 specific numeric claims or statements extracted from the synthesis or raw reference that support your thesis. Every claim must trace to the sources. Do not introduce outside knowledge.",
+    system: SYSTEM_PROMPT,
     user: JSON.stringify({
       companyName: state.companyName,
       synthesis: state.synthesis,

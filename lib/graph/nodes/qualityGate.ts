@@ -1,6 +1,6 @@
 import { AgentState, rawResearchBuckets } from "@/lib/graph/state";
 
-const QUALITY_THRESHOLD = 0.3;
+const QUALITY_THRESHOLD = 0.2;
 const MAX_WORD_BUDGET = 1600;
 
 export async function qualityGateNode(state: AgentState): Promise<AgentState> {

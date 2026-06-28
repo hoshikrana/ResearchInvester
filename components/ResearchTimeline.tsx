@@ -3,6 +3,9 @@
 import { AgentState, Stage } from "@/lib/graph/state";
 import { CollapsibleSection } from "@/components/CollapsibleSection";
 import { VerdictCard } from "@/components/VerdictCard";
+import { PipelineDiagram } from "@/components/PipelineDiagram";
+import { CompetitorMap } from "@/components/CompetitorMap";
+import { SourcesPanel } from "@/components/SourcesPanel";
 
 const timeline: Array<{ stage: Stage; title: string; desc: string }> = [
   { stage: "researching", title: "Web Researching", desc: "Fires 4 parallel Tavily searches for overview, news, financials, & competitors" },
@@ -122,12 +125,12 @@ export function ResearchTimeline({
 
   return (
     <div className="space-y-6">
+      {/* Pipeline diagram visualization */}
+      <PipelineDiagram currentStage={state.stage} />
+
       {/* Timeline Section */}
-      <div className="rounded-2xl border border-white/10 bg-panel/75 p-6 backdrop-blur-md shadow-xl">
-        <h3 className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-teal-400/90">
-          Reasoning & Action Process
-        </h3>
-        <div className="relative space-y-6 before:absolute before:left-6 before:top-2 before:bottom-2 before:w-[1px] before:bg-white/10">
+      <CollapsibleSection title="Reasoning & Action Process" defaultOpen>
+        <div className="relative space-y-6 before:absolute before:left-6 before:top-2 before:bottom-2 before:w-[1px] before:bg-white/10 pt-2">
           {timeline.map((item, index) => {
             const complete = index < activeIndex || state.stage === "done";
             const active = index === activeIndex && state.stage !== "done";
@@ -159,7 +162,7 @@ export function ResearchTimeline({
             );
           })}
         </div>
-      </div>
+      </CollapsibleSection>
 
       {/* Warnings & Heuristics Indicators */}
       {!state.dataQuality.sufficientData || state.dataQuality.filteredCount > 0 ? (
@@ -190,43 +193,53 @@ export function ResearchTimeline({
           </CollapsibleSection>
 
           {/* Comparative Analyst Debate Panels */}
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-teal-500/20 bg-teal-950/5 p-5 backdrop-blur-md shadow-md flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 border-b border-teal-500/20 pb-3">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-500/10 text-teal-400 text-xs">▲</span>
-                  <h3 className="font-bold text-teal-400 text-sm tracking-wide uppercase">Bull Case Analyst Report</h3>
+          <CollapsibleSection title="Analyst Debates (Bull vs. Bear Theses)" defaultOpen>
+            <div className="grid gap-4 md:grid-cols-2 pt-2">
+              <div className="rounded-xl border border-teal-500/20 bg-teal-950/5 p-5 backdrop-blur-md shadow-md flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center gap-2 border-b border-teal-500/20 pb-3">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-500/10 text-teal-400 text-xs">▲</span>
+                    <h3 className="font-bold text-teal-400 text-sm tracking-wide uppercase">Bull Case Analyst Report</h3>
+                  </div>
+                  <p className="mt-3 text-sm text-ink leading-relaxed font-light">
+                    {state.bullCase.argument || "Generating bull case thesis..."}
+                  </p>
                 </div>
-                <p className="mt-3 text-sm text-ink leading-relaxed font-light">
-                  {state.bullCase.argument || "Generating bull case thesis..."}
-                </p>
+                {state.bullCase.citedFacts && state.bullCase.citedFacts.length > 0 && (
+                  <div className="mt-4 border-t border-teal-500/10 pt-3">
+                    <div className="text-xs font-semibold text-teal-400/80 mb-2 uppercase tracking-wider">Cited Facts</div>
+                    <FactList facts={state.bullCase.citedFacts} badgeClass="bg-teal-500/10 text-teal-300 border-teal-500/20" />
+                  </div>
+                )}
               </div>
-              {state.bullCase.citedFacts && state.bullCase.citedFacts.length > 0 && (
-                <div className="mt-4 border-t border-teal-500/10 pt-3">
-                  <div className="text-xs font-semibold text-teal-400/80 mb-2 uppercase tracking-wider">Cited Facts</div>
-                  <FactList facts={state.bullCase.citedFacts} badgeClass="bg-teal-500/10 text-teal-300 border-teal-500/20" />
-                </div>
-              )}
-            </div>
 
-            <div className="rounded-xl border border-rose-500/20 bg-rose-950/5 p-5 backdrop-blur-md shadow-md flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 border-b border-rose-500/20 pb-3">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-500/10 text-rose-400 text-xs">▼</span>
-                  <h3 className="font-bold text-rose-400 text-sm tracking-wide uppercase">Bear Case Analyst Report</h3>
+              <div className="rounded-xl border border-rose-500/20 bg-rose-950/5 p-5 backdrop-blur-md shadow-md flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center gap-2 border-b border-rose-500/20 pb-3">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-500/10 text-rose-400 text-xs">▼</span>
+                    <h3 className="font-bold text-rose-400 text-sm tracking-wide uppercase">Bear Case Analyst Report</h3>
+                  </div>
+                  <p className="mt-3 text-sm text-ink leading-relaxed font-light">
+                    {state.bearCase.argument || "Generating bear case thesis..."}
+                  </p>
                 </div>
-                <p className="mt-3 text-sm text-ink leading-relaxed font-light">
-                  {state.bearCase.argument || "Generating bear case thesis..."}
-                </p>
+                {state.bearCase.citedFacts && state.bearCase.citedFacts.length > 0 && (
+                  <div className="mt-4 border-t border-rose-500/10 pt-3">
+                    <div className="text-xs font-semibold text-rose-400/80 mb-2 uppercase tracking-wider">Cited Facts</div>
+                    <FactList facts={state.bearCase.citedFacts} badgeClass="bg-rose-500/10 text-rose-300 border-rose-500/20" />
+                  </div>
+                )}
               </div>
-              {state.bearCase.citedFacts && state.bearCase.citedFacts.length > 0 && (
-                <div className="mt-4 border-t border-rose-500/10 pt-3">
-                  <div className="text-xs font-semibold text-rose-400/80 mb-2 uppercase tracking-wider">Cited Facts</div>
-                  <FactList facts={state.bearCase.citedFacts} badgeClass="bg-rose-500/10 text-rose-300 border-rose-500/20" />
-                </div>
-              )}
             </div>
-          </div>
+          </CollapsibleSection>
+
+          {/* Competitor Map landscape */}
+          {state.competitorAnalysis?.competitors && state.competitorAnalysis.competitors.length > 0 && (
+            <CompetitorMap companyName={state.companyName} competitors={state.competitorAnalysis.competitors} />
+          )}
+
+          {/* Sources & References panel */}
+          <SourcesPanel state={state} />
         </div>
       ) : null}
 
@@ -238,11 +251,11 @@ export function ResearchTimeline({
 
 function renderValue(value: unknown): React.ReactNode {
   if (!value) return "No data found";
-  
+
   if (typeof value === "string") {
     return value;
   }
-  
+
   if (typeof value === "object") {
     if (Array.isArray(value)) {
       return (
@@ -253,7 +266,7 @@ function renderValue(value: unknown): React.ReactNode {
         </ul>
       );
     }
-    
+
     return (
       <div className="space-y-1.5 mt-1 text-xs font-light">
         {Object.entries(value).map(([key, val]) => (
@@ -265,7 +278,7 @@ function renderValue(value: unknown): React.ReactNode {
       </div>
     );
   }
-  
+
   return String(value);
 }
 
@@ -284,20 +297,36 @@ function FactList({ facts, badgeClass }: { facts: unknown[]; badgeClass: string 
     <ul className="space-y-2">
       {facts.map((fact, idx) => {
         let content: React.ReactNode = "";
-        
+
         if (typeof fact === "string") {
           content = fact;
         } else if (fact && typeof fact === "object") {
           const f = fact as { fact?: string; text?: string; claim?: string; source?: string };
           const textVal = f.fact || f.text || f.claim || JSON.stringify(fact);
           const sourceVal = f.source;
+          const isUrl = sourceVal && (sourceVal.startsWith("http") || sourceVal.includes("."));
+
           content = (
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between w-full">
               <span>{textVal}</span>
               {sourceVal ? (
-                <span className="shrink-0 text-[9px] uppercase font-semibold tracking-wider text-teal-400/80 bg-white/[0.04] px-1.5 py-0.5 rounded border border-white/5 w-fit">
-                  Source: {sourceVal}
-                </span>
+                isUrl ? (
+                  <a
+                    href={sourceVal}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 text-[9px] uppercase font-semibold tracking-wider text-teal-400 hover:text-teal-300 hover:underline bg-teal-500/10 px-1.5 py-0.5 rounded border border-teal-500/20 w-fit flex items-center gap-1 transition-all"
+                  >
+                    <span>View Link</span>
+                    <svg className="h-2 w-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3" />
+                    </svg>
+                  </a>
+                ) : (
+                  <span className="shrink-0 text-[9px] uppercase font-semibold tracking-wider text-teal-400/80 bg-white/[0.04] px-1.5 py-0.5 rounded border border-white/5 w-fit">
+                    Source: {sourceVal}
+                  </span>
+                )
               ) : null}
             </div>
           );

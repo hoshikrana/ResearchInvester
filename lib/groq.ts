@@ -17,6 +17,7 @@ type JsonCompletionOptions = {
   system: string;
   user: string;
   temperature?: number;
+  maxTokens?: number;
 };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -25,7 +26,8 @@ export async function completeJson<T>({
   model,
   system,
   user,
-  temperature = 0.2
+  temperature = 0.2,
+  maxTokens = 2048
 }: JsonCompletionOptions): Promise<T> {
   let lastError: unknown;
 
@@ -34,6 +36,7 @@ export async function completeJson<T>({
       const response = await getGroqClient().chat.completions.create({
         model,
         temperature,
+        max_tokens: maxTokens,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: system },

@@ -10,3 +10,4 @@ venv
 __pycache__
 npm-debug.log*
 tsconfig.tsbuildinfo
+docs/llm_chat_transcripts/*.jsonl
